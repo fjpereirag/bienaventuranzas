@@ -115,10 +115,11 @@
   });
 
   // ---------- ventanas ----------
+  const calla = () => { const v = document.querySelector('#delante video'); if (v) v.pause(); };
   function muestra(dlg) { if (!dlg.open) dlg.showModal(); }
   document.querySelectorAll('dialog').forEach((dlg) => {
     dlg.querySelector('[data-cerrar]').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('close', () => { if (dlg.id !== 'dia' && $('#dia').open) ficha(enFicha); if (!document.querySelector('dialog[open]')) { pintaCartas(); recoloca(); } });
+    dlg.addEventListener('close', () => { calla(); if (dlg.id !== 'dia' && $('#dia').open) ficha(enFicha); if (!document.querySelector('dialog[open]')) { pintaCartas(); recoloca(); } });
   });
 
   // ---------- la pantalla del día: mensaje, lectura y oración, sin tener que deslizar ----------
@@ -131,7 +132,7 @@
     const m = nodo('p', 'mensaje'), [, abre1, medio1, cierre] = e.t.match(/^(¿[^?]*\?)?([\s\S]*?)(¿[^?]*\?)?$/);
     if (abre1) m.append(nodo('strong', '', abre1)); m.append(medio1.trim()); if (cierre) m.append(nodo('em', '', cierre));
     const acc = nodo('div', 'acciones');
-    acc.append(boton(visto || hecha ? 'Volver a la lectura' : 'Leer la etapa', 'boton' + (visto && !hecha ? ' claro' : ''), () => abre(d)));
+    acc.append(boton(visto || hecha ? 'Volver a ver el vídeo' : 'Ver el vídeo', 'boton' + (visto && !hecha ? ' claro' : ''), () => abre(d)));
     if (visto && !hecha) acc.append(boton('Responder a la pregunta', 'boton', () => abre(d, true)));
     const o = nodo('section', 'oracion'); o.append(nodo('h2', '', 'Oración'), nodo('p', '', e.o));
     hojaDia.append(m, acc, o); muestra($('#dia')); cabe();
@@ -161,17 +162,29 @@
     const a = nodo('a'); a.href = $('#ce-imagen').src; a.download = papel.name; document.body.append(a); a.click(); a.remove(); aviso('Certificado guardado en Descargas');
   });
 
-  // ---------- etapa: primero la lectura, después la pregunta ----------
+  // ---------- etapa: primero el vídeo, después la lectura y la pregunta ----------
   const hoja = $('#hoja'), delante = $('#delante'), detras = $('#detras'), pie = $('#et-pie');
   function vuelta(si) { hoja.classList.toggle('vuelta', si); delante.inert = si; detras.inert = !si; }
   const boton = (txt, cls, fn) => { const b = nodo('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
+  // el vídeo de fray Tomás; al terminar se pasa a la lectura con el botón de abajo
   function abre(d, preguntar) {
+    if (preguntar) { lectura(d, true); return; }
+    const e = E[d]; if (!abierta(d)) { aviso(`Esta etapa se abre ${cuando(d)}`); return; }
+    $('#et-dia').textContent = nombre(e); $('#et-titulo').textContent = e.titulo;
+    hoja.style.transition = 'none'; vuelta(false); void hoja.offsetWidth; hoja.style.transition = '';
+    delante.textContent = ''; detras.textContent = ''; pie.textContent = ''; delante.removeAttribute('tabindex'); delante.classList.add('con-video');
+    const v = nodo('video'); v.src = `video/${dos(d)}.mp4`; v.poster = `video/${dos(d)}.webp`; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('aria-label', `Vídeo de fray Tomás: ${e.titulo}`);
+    v.addEventListener('error', () => { aviso('El vídeo no se ha podido cargar. Puedes seguir con la lectura.'); });
+    delante.append(v); pie.append(boton('Leer la etapa', 'boton', () => lectura(d))); muestra($('#etapa')); v.play().catch(() => {});
+  }
+  function lectura(d, preguntar) {
     const e = E[d];
     if (!abierta(d)) { aviso(`Esta etapa se abre ${cuando(d)}`); return; }
     $('#et-dia').textContent = nombre(e); $('#et-titulo').textContent = e.titulo;
     hoja.style.transition = 'none'; vuelta(false); void hoja.offsetWidth; hoja.style.transition = '';
-    delante.textContent = ''; detras.textContent = '';
+    delante.textContent = ''; detras.textContent = ''; delante.classList.remove('con-video');
     const parte = (t, x) => { const s = nodo('section'); s.append(nodo('h3', '', t), nodo('p', '', x)); return s; };
     const q = nodo('blockquote'); q.append(nodo('p', '', e.palabra), nodo('cite', '', e.cita));
     delante.append(q, parte('Mira', e.signo), parte('Piensa', e.idea), parte('Haz', e.gesto)); delante.scrollTop = 0; delante.tabIndex = 0;
