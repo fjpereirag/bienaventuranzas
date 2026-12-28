@@ -1,0 +1,36 @@
+// Un pequeño dibujo por etapa, dibujado junto a su marca del camino. Suelo en y=0; caben en 46 de ancho por 50 de alto.
+window.MONUMENTOS = (() => {
+  const S = '#EAD8B0', M = '#D3B988', O = '#B3966A', G = '#8E9A9C', g = '#74807F', N = '#6B4F36', V = '#8C9A6A', v = '#A9B585', A = '#9CC4CF', a = '#7FAEBB', R = '#8C2318', D = '#D9A441', B = '#FFFCF5';
+  const r = (x, y, w, h, f = S) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const p = (d, f = S) => `<path d="${d}" fill="${f}"/>`;
+  const l = (d, c = N, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const c = (x, y, n, f) => `<circle cx="${x}" cy="${y}" r="${n}" fill="${f}"/>`;
+  const muro = (x, w, h, y = 0) => r(x, y - h, w, h) + r(x + w * .7, y - h, w * .3, h, M) + r(x - .8, y - h - 1.4, w + 1.6, 2, O);
+  const arco = (x, w, h, f = N, y = 0) => p(`M${x - w / 2} ${y}V${y - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${y - h + w / 2}V${y}Z`, f);
+  const cupula = (x, y, w, h, f = G, s = g) => p(`M${x - w / 2} ${y}C${x - w / 2} ${y - h * 1.25} ${x + w / 2} ${y - h * 1.25} ${x + w / 2} ${y}Z`, f) + p(`M${x + w * .12} ${y - h * .92}C${x + w * .42} ${y - h * .8} ${x + w / 2} ${y - h * .4} ${x + w / 2} ${y}H${x + w * .2}Z`, s);
+  const cruz = (x, y, k = N) => l(`M${x} ${y}V${y - 6}M${x - 2} ${y - 4.2}H${x + 2}`, k, 1.3);
+  const fronton = (x, y, w, h, f = S) => p(`M${x - w / 2} ${y}L${x} ${y - h}L${x + w / 2} ${y}Z`, f) + l(`M${x - w / 2} ${y}L${x} ${y - h}L${x + w / 2} ${y}`, O, 1.4);
+  const estrella = (x, y, n) => p(`M${x} ${y - n}L${x + n * .24} ${y - n * .24}L${x + n} ${y}L${x + n * .24} ${y + n * .24}L${x} ${y + n}L${x - n * .24} ${y + n * .24}L${x - n} ${y}L${x - n * .24} ${y - n * .24}Z`, D);
+  const pan = (x, y, n = 4) => `<ellipse cx="${x}" cy="${y}" rx="${n}" ry="${n * .62}" fill="#C98F4E"/>` + l(`M${x - n * .4} ${y - n * .2}L${x - n * .1} ${y + n * .2}M${x + n * .15} ${y - n * .3}L${x + n * .45} ${y + n * .1}`, '#8F5F2C', .9);
+  const pez = (x, y, s = 1, f = a) => `<g transform="translate(${x} ${y})scale(${s} 1)">${p('M-6 0C-3-4 3-3.6 5 0L8.5-3V3L5 0C3 3.6-3 4-6 0Z', f)}${c(-3, -.6, .7, N)}</g>`;
+  const tinaja = (x, k = 1) => `<g transform="translate(${x} 0)scale(${k})">${p('M-4 0C-10-7-9-15-5-19H5C9-15 10-7 4 0Z', '#C98B5E')}${p('M1 0C5-6 6-14 3-19H5C9-15 10-7 4 0Z', '#A96C43')}${r(-6, -21, 12, 2.6, '#A96C43')}</g>`;
+  const columna = (x, h) => r(x - 2.2, -h, 4.4, h) + r(x + .6, -h, 1.6, h, M) + r(x - 3.4, -h - 2.4, 6.8, 2.8, O) + r(x - 3.2, -2, 6.4, 2, O);
+  const cipres = (x, h) => r(x - .8, -4, 1.6, 4, N) + p(`M${x} ${-h}C${x + 6} ${-h * .5} ${x + 4} -3 ${x} -3S${x - 6} ${-h * .5} ${x} ${-h}Z`, '#6F8058');
+  const ola = (y, f) => p(`M-23 ${y}q3-3 6 0t6 0 6 0 6 0 6 0 6 0 6 0 4 0V1H-23Z`, f);
+  const palmera = (x, h) => l(`M${x} 0Q${x + 3} ${-h * .5} ${x} ${-h}`, '#9A7748', 2.8) + l(`M${x} ${-h}q-7-6-13 1M${x} ${-h}q7-6 13 1M${x} ${-h}q-8-1-10 8M${x} ${-h}q8-1 10 8M${x} ${-h}q-2-8-8-9M${x} ${-h}q2-8 8-9`, V, 2.6);
+  const barca = (x, y, s) => `<g transform="translate(${x} ${y})scale(${s})">${l('M0-8V-34', N, 2) + p('M2-33C13-28 15-20 14-13H2Z', B) + l('M2-33C13-28 15-20 14-13H2Z', O, 1) + p('M-18-11H19C16-5 13-2 9-2H-10C-14-2-17-6-18-11Z', '#94663F')}</g>`;
+  const octo = (n, y, f, k = 0) => `<path d="${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = Math.PI / 8 + i * Math.PI / 4; return (i ? 'L' : 'M') + (n * Math.cos(a)).toFixed(2) + ' ' + (y + n * Math.sin(a)).toFixed(2); }).join('')}Z" fill="${f}"${k ? ` stroke="${k}" stroke-width="1.4"` : ''}/>`;
+  return [null,
+    /* 1 La colina y el lago */ p('M-23 0C-20-19-8-35 5-35C15-35 21-20 23 0Z', V) + p('M9-34.6C17-31 21-18 23 0H13C16-14 15-27 9-34.6Z', '#77865A') + l('M4-34C9-28-6-25-1-19C5-13 9-14 4-8', S, 3) + cipres(12, 0) + ola(-6, A) + ola(-2.5, a) + barca(-12, -3, .52),
+    /* 2 El ábside de roca */ muro(-20, 40, 34) + arco(0, 30, 31, M) + arco(0, 25, 28, '#8A6F4D') + p('M-12.5 0V-5C-9-9-6-5-3-8C1-11 4-6 7-8C10-9 11-6 12.5-6V0Z', G) + p('M2 0L4-7.4L7-8C10-9 11-6 12.5-6V0Z', g) + r(-6, -17, 12, 2.4, B) + r(-4.4, -14.6, 2.2, 7.6, B) + r(2.2, -14.6, 2.2, 7.6, B),
+    /* 3 El basalto */ r(-21, -36, 42, 36, '#5F6769') + [[-21, -36, 13], [-7, -36, 15], [9, -36, 12], [-21, -27, 7], [-13, -27, 7], [7, -27, 14], [-21, -18, 9], [10, -18, 11], [-21, -9, 10], [11, -9, 10]].map(([x, y, w], i) => r(x + .6, y + .6, w - 1, 8, i % 3 ? '#7C8688' : '#8E9A9C')).join('') + p('M-12 0V-14A12 12 0 0 1 12-14V0H7V-14A7 7 0 0 0-7-14V0Z', B) + arco(0, 14, 21, N) + l('M-10.8-19L-6.3-16.6M-6-24.4L-3.5-20M6-24.4L3.5-20M10.8-19L6.3-16.6', O, 1),
+    /* 4 Las cruces grabadas */ p('M-21 0V-33L-15-38L-4-35L6-39L19-35L21-22L20 0Z', '#EFE2C4') + p('M12 0L15-18L13-37L19-35L21-22L20 0Z', M) + l('M-13-28V-15M-17.4-23.6H-8.6M2-33V-13M-4.6-26.6H8.6M-7-10V-3M-9.6-7.6H-4.4M11-12V-4M8.2-9.4H13.8M13-29V-23M10.8-27H15.2', R, 1.9),
+    /* 5 Las siete fuentes y el pan */ p('M-22 0C-22-16-15-25 0-25S22-16 22 0Z', '#C6A877') + [-15, -10, -5, 0, 5, 10, 15].map((x, i) => l(`M${x} ${[-13, -17, -19, -20, -19, -17, -13][i]}V-4`, i % 2 ? A : a, 2.6)).join('') + ola(-5, A) + ola(-2, a) + pan(-7, -29, 5) + pan(6, -29, 5) + pan(-.5, -34, 5),
+    /* 6 El río que baja del altar */ r(-13, -42, 26, 4, M) + r(-10, -38, 4, 10, S) + r(6, -38, 4, 10, S) + r(-13, -42, 26, 1.4, O) + r(-15, -28, 30, 3, O) + cruz(0, -42) + p('M-4-25H4C10-18-6-15 6-9C12-6 15-3 18 0H-17C-10-6-10-8-6-12C-1-17-9-19-4-25Z', A) + l('M0-24C4-18-6-15 0-9C3-6 4-3 5-1', B, 1.4) + [[-14, -12], [13, -14], [-17, -4], [18, -6]].map(([x, y]) => l(`M${x} ${y + 5}V${y}`, V, 1.6) + c(x, y - 1, 2.8, D) + c(x, y - 1, 1.1, R)).join(''),
+    /* 7 La ventana y la luz */ muro(-20, 40, 42) + arco(0, 24, 37, O, -2) + arco(0, 20, 33, '#F6DF9C', -4) + l('M0-37V-4M-10-15H10M-10-25H10', O, 1.4) + [-28, -19, -9].map((y) => l(`M-6.6 ${y}H-2.6M2.8 ${y}H6.8`, R, 1.5)).join('') + p('M-10-4H10L17 0H-17Z', '#F6DF9C'),
+    /* 8 Ocho lados y un altar */ octo(23, -22, O) + octo(21, -22, S) + octo(14.5, -22, M) + octo(13, -22, B) + r(-5, -25, 10, 6, R) + l('M0-24.4V-19.6M-2-22.6H2', B, 1.1) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => c(17.4 * Math.cos(i * Math.PI / 4), -22 + 17.4 * Math.sin(i * Math.PI / 4), 2.1, N)).join(''),
+    /* 9 La cruz y el amanecer */ [-70, -45, -20, 20, 45, 70].map((n) => `<path d="M0-24V-31" transform="rotate(${n} 0 -8)" stroke="${D}" stroke-width="2" stroke-linecap="round"/>`).join('') + p('M-15-6A15 15 0 0 1 15-6Z', '#EBC467') + r(-2.2, -46, 4.4, 41, '#7A5230') + r(-10, -37, 20, 4.4, '#7A5230') + p('M-23 0C-15-8 13-9 23 0Z', V),
+    /* 10 El pórtico abierto al lago */ r(-17, -30, 34, 27, '#DDEBEE') + p('M-17-15C-9-22-2-14 6-19C11-22 14-19 17-18V-10H-17Z', v) + r(-17, -11, 34, 8, a) + c(9, -25, 2.6, D) + columna(-17, 28) + columna(0, 28) + columna(17, 28) + r(-22, -36, 44, 6) + r(-22, -31, 44, 1.6, O) + r(-22, -37.4, 44, 2, O) + r(-23, -3, 46, 3, O),
+    /* 11 El certificado, al final del camino */ r(-15, -40, 30, 34, B) + l('M-15-40H15V-6H-15Z', O, 1.4) + r(-18, -43, 36, 5, S) + r(-18, -8, 36, 5, S) + l('M-18-43H18V-38H-18ZM-18-8H18V-3H-18Z', O, 1.2) + l('M-7-32H7', R, 2) + l('M-10-26H10M-10-21H10', M, 1.6) + p('M3-12L1 0L6-3L11 0L9-12Z', R) + c(6, -13, 5, D) + c(6, -13, 2.4, S)
+  ];
+})();
